@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safvan &amp; Hanah | A Valentine's Surprise</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Alex Brush (Calligraphy), Cormorant Garamond (Luxury Serif), Plus Jakarta Sans (Clean Modern) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for Celebration Burst -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        script: ['"Alex Brush"', 'cursive'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        midnightPlum: '#1E0818',
+                        velvetRose: '#6B0F3A',
+                        champagneGold: '#F3D59B',
+                        blushSilk: '#FCE7F3',
+                        rubyGlow: '#BE185D'
+                    },
+                    animation: {
+                        'float-slow': 'floatSlow 7s ease-in-out infinite',
+                        'shimmer': 'shimmer 3s linear infinite',
+                        'heartbeat': 'heartbeat 1.6s ease-in-out infinite',
+                        'drift': 'drift 12s linear infinite',
+                    },
+                    keyframes: {
+                        floatSlow: {
+                            '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-14px) rotate(1.5deg)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% center' },
+                            '100%': { backgroundPosition: '200% center' },
+                        },
+                        heartbeat: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '14%': { transform: 'scale(1.18)' },
+                            '28%': { transform: 'scale(1)' },
+                            '42%': { transform: 'scale(1.18)' },
+                            '70%': { transform: 'scale(1)' },
+                        },
+                        drift: {
+                            '0%': { transform: 'translateY(105vh) rotate(0deg)', opacity: '0' },
+                            '15%': { opacity: '0.85' },
+                            '85%': { opacity: '0.85' },
+                            '100%': { transform: 'translateY(-15vh) rotate(360deg)', opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-b from-midnightPlum via-[#350B29] to-[#4F1038] text-blushSilk font-sans min-h-screen overflow-x-hidden relative selection:bg-champagneGold selection:text-midnightPlum">
+
+    <!-- Rising Golden Petals & Hearts Background Container -->
+    <div id="hearts-bg" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+    <!-- Intro Envelope / Surprise Lock Screen -->
+    <div id="intro-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-velvetRose via-midnightPlum to-black text-white p-6 transition-all duration-1000">
+        <div class="max-w-md w-full bg-white/5 backdrop-blur-xl border border-champagneGold/30 rounded-3xl p-8 sm:p-10 text-center shadow-[0_0_50px_rgba(243,213,155,0.18)] transform transition-all hover:scale-[1.02]">
+            <div class="w-24 h-24 mx-auto bg-gradient-to-tr from-rubyGlow via-pink-500 to-champagneGold rounded-full p-0.5 shadow-lg mb-6 animate-heartbeat">
+                <div class="w-full h-full bg-midnightPlum rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-heart text-4xl text-champagneGold"></i>
+                </div>
+            </div>
+            <p class="uppercase tracking-[0.25em] text-xs text-champagneGold/80 font-semibold mb-2">A Secret Valentine Gift For</p>
+            <h1 class="font-script text-7xl text-champagneGold drop-shadow-md mb-1">Hanah</h1>
+            <p class="font-serif italic text-xl text-pink-200/90 mb-8">Crafted with endless love by Safvan</p>
+            
+            <button id="open-surprise-btn" class="w-full py-4 px-6 rounded-full bg-gradient-to-r from-champagneGold via-amber-200 to-champagneGold bg-[length:200%_auto] animate-shimmer text-midnightPlum font-bold text-lg shadow-xl hover:shadow-champagneGold/40 transform transition active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Unlock Your Surprise</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Wrapper (Revealed after opening) -->
+    <main id="main-content" class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-12 opacity-0 transition-opacity duration-1000 hidden">
+        
+        <!-- Header Banner -->
+        <header class="text-center mb-12 animate-float-slow">
+            <span class="inline-block py-1.5 px-5 rounded-full bg-champagneGold/15 text-champagneGold text-xs font-semibold tracking-[0.2em] uppercase mb-4 border border-champagneGold/40 backdrop-blur-sm">
+                Happy Valentine's Day
+            </span>
+            <h1 class="font-script text-6xl sm:text-8xl bg-gradient-to-r from-champagneGold via-pink-200 to-champagneGold bg-clip-text text-transparent py-2 drop-shadow-sm">
+                Safvan &amp; Hanah
+            </h1>
+            <p class="font-serif italic text-xl sm:text-2xl text-pink-200/90 mt-2 max-w-xl mx-auto">
+                "Whatever our souls are made of, Hanah, yours and mine are the exact same."
+            </p>
+        </header>
+
+        <!-- Romantic Photo Frame Showcase -->
+        <section class="mb-14">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center max-w-3xl mx-auto">
+                <!-- Photo 1 -->
+                <div class="group bg-white/10 backdrop-blur-md p-3.5 pb-6 rounded-2xl border border-champagneGold/30 shadow-2xl transform -rotate-2 hover:rotate-0 transition-all duration-500">
+                    <div class="overflow-hidden rounded-xl aspect-[4/3] bg-midnightPlum relative">
+                        <img 
+                           src="Image1.jpeg"
+
+ 
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x600/6B0F3A/F3D59B?text=Safvan+%26+Hanah';"
+                            alt="Romantic Rose Sunset" 
+                            class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-midnightPlum/70 via-transparent to-transparent pointer-events-none"></div>
+                    </div>
+                    <p class="font-script text-3xl text-center text-champagneGold mt-4">Our Forever Chapter</p>
+                    <p class="font-serif italic text-center text-sm text-pink-200/80">Every moment with you is pure magic</p>
+                </div>
+
+                <!-- Photo 2 -->
+                <div class="group bg-white/10 backdrop-blur-md p-3.5 pb-6 rounded-2xl border border-champagneGold/30 shadow-2xl transform rotate-2 hover:rotate-0 transition-all duration-500">
+                    <div class="overflow-hidden rounded-xl aspect-[4/3] bg-midnightPlum relative">
+                        <img 
+                            src="Image2.jpeg" 
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x600/4F1038/FCE7F3?text=Together+Always';"
+                            alt="Couple Holding Hands at Sunset" 
+                            class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-midnightPlum/70 via-transparent to-transparent pointer-events-none"></div>
+                    </div>
+                    <p class="font-script text-3xl text-center text-champagneGold mt-4">Side By Side</p>
+                    <p class="font-serif italic text-center text-sm text-pink-200/80">Walking into every tomorrow together</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Love Quote Carousel Card -->
+        <section class="mb-14">
+            <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-6 sm:p-10 shadow-2xl border border-champagneGold/30 relative overflow-hidden">
+                <!-- Decorative Glow Orbs -->
+                <div class="absolute -top-10 -left-10 w-36 h-36 bg-rubyGlow/30 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-champagneGold/20 rounded-full blur-2xl"></div>
+
+                <div class="flex items-center justify-between mb-6 relative z-10">
+                    <span class="text-xs font-bold uppercase tracking-widest text-champagneGold flex items-center gap-2">
+                        <i class="fa-solid fa-feather-pointed"></i> Love Notes For Hanah
+                    </span>
+                    <span id="quote-counter" class="text-xs font-semibold bg-champagneGold/20 text-champagneGold border border-champagneGold/30 px-3 py-1 rounded-full">
+                        1 / 6
+                    </span>
+                </div>
+
+                <!-- Quote Display Area -->
+                <div class="min-h-[170px] flex flex-col justify-center items-center text-center my-4 transition-all duration-500 relative z-10" id="quote-container">
+                    <i class="fa-solid fa-quote-left text-3xl text-champagneGold/50 mb-3"></i>
+                    <p id="quote-text" class="font-serif text-2xl sm:text-3xl md:text-4xl text-white leading-relaxed italic">
+                        "Hanah, you are the poem I never knew how to write, and this life is the story I have always wanted to tell with you."
+                    </p>
+                    <p id="quote-sub" class="font-script text-4xl text-champagneGold mt-4">
+                        — Forever yours, Safvan
+                    </p>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex flex-wrap items-center justify-center gap-4 mt-8 pt-6 border-t border-white/15 relative z-10">
+                    <button id="prev-quote" class="p-3.5 rounded-full bg-white/10 hover:bg-white/20 text-champagneGold border border-champagneGold/30 transition active:scale-95 cursor-pointer" aria-label="Previous Quote">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    
+                    <button id="random-quote" class="py-3 px-7 rounded-full bg-gradient-to-r from-rubyGlow to-pink-600 text-white font-medium text-sm sm:text-base shadow-lg hover:shadow-pink-500/30 border border-pink-400/30 transform transition active:scale-95 flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-sparkles text-champagneGold"></i>
+                        <span>Another Love Note</span>
+                    </button>
+
+                    <button id="next-quote" class="p-3.5 rounded-full bg-white/10 hover:bg-white/20 text-champagneGold border border-champagneGold/30 transition active:scale-95 cursor-pointer" aria-label="Next Quote">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reasons Why Safvan Loves Hanah (Interactive Reveal Cards) -->
+        <section class="mb-14">
+            <div class="text-center mb-8">
+                <h2 class="font-script text-5xl sm:text-6xl text-champagneGold">Why My Heart Chooses You</h2>
+                <p class="text-sm text-pink-200/75 mt-1">Tap each golden card to reveal a secret note from Safvan</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div onclick="revealCard(this)" class="reason-card bg-gradient-to-br from-velvetRose to-midnightPlum border border-champagneGold/40 text-white rounded-3xl p-6 shadow-xl cursor-pointer transform transition-all duration-300 hover:-translate-y-2 hover:shadow-champagneGold/20 min-h-[200px] flex flex-col items-center justify-center text-center relative overflow-hidden">
+                    <div class="front-view transition-all duration-300">
+                        <div class="w-14 h-14 rounded-full bg-champagneGold/15 border border-champagneGold/30 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-star text-champagneGold text-xl"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-champagneGold">Secret #1</h3>
+                        <p class="text-xs text-pink-200/80 mt-2 uppercase tracking-widest">Tap to reveal</p>
+                    </div>
+                    <div class="back-view hidden transition-all duration-300">
+                        <p class="font-serif italic text-xl leading-relaxed text-blushSilk">
+                            "Your smile instantly turns my hardest days into my happiest memories, Hanah."
+                        </p>
+                        <span class="block font-script text-3xl text-champagneGold mt-2">~ Safvan</span>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div onclick="revealCard(this)" class="reason-card bg-gradient-to-br from-rubyGlow to-velvetRose border border-champagneGold/40 text-white rounded-3xl p-6 shadow-xl cursor-pointer transform transition-all duration-300 hover:-translate-y-2 hover:shadow-champagneGold/20 min-h-[200px] flex flex-col items-center justify-center text-center relative overflow-hidden">
+                    <div class="front-view transition-all duration-300">
+                        <div class="w-14 h-14 rounded-full bg-champagneGold/15 border border-champagneGold/30 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-heart-pulse text-champagneGold text-xl"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-champagneGold">Secret #2</h3>
+                        <p class="text-xs text-pink-200/80 mt-2 uppercase tracking-widest">Tap to reveal</p>
+                    </div>
+                    <div class="back-view hidden transition-all duration-300">
+                        <p class="font-serif italic text-xl leading-relaxed text-blushSilk">
+                            "With you, every ordinary moment feels like a magical adventure I never want to end."
+                        </p>
+                        <span class="block font-script text-3xl text-champagneGold mt-2">~ Safvan</span>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div onclick="revealCard(this)" class="reason-card bg-gradient-to-br from-[#58113E] to-midnightPlum border border-champagneGold/40 text-white rounded-3xl p-6 shadow-xl cursor-pointer transform transition-all duration-300 hover:-translate-y-2 hover:shadow-champagneGold/20 min-h-[200px] flex flex-col items-center justify-center text-center relative overflow-hidden sm:col-span-2 lg:col-span-1">
+                    <div class="front-view transition-all duration-300">
+                        <div class="w-14 h-14 rounded-full bg-champagneGold/15 border border-champagneGold/30 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-infinity text-champagneGold text-xl"></i>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-champagneGold">Secret #3</h3>
+                        <p class="text-xs text-pink-200/80 mt-2 uppercase tracking-widest">Tap to reveal</p>
+                    </div>
+                    <div class="back-view hidden transition-all duration-300">
+                        <p class="font-serif italic text-xl leading-relaxed text-blushSilk">
+                            "You are my best friend, my peace, and my greatest blessing today and always."
+                        </p>
+                        <span class="block font-script text-3xl text-champagneGold mt-2">~ Safvan</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Personal Love Letter Section -->
+        <section class="mb-14">
+            <div class="bg-gradient-to-b from-white/10 to-white/5 backdrop-blur-xl border border-champagneGold/40 rounded-3xl p-8 sm:p-12 shadow-2xl relative">
+                <div class="text-center mb-6">
+                    <i class="fa-solid fa-heart text-champagneGold text-2xl mb-2 animate-pulse"></i>
+                    <h2 class="font-script text-5xl sm:text-6xl text-champagneGold">My Dearest Hanah,</h2>
+                </div>
+                
+                <div class="space-y-4 font-serif text-lg sm:text-xl text-pink-100/95 leading-relaxed max-w-2xl mx-auto">
+                    <p>
+                        Every love story is beautiful, but ours is my absolute favorite. From the moment you walked into my life, everything became brighter, warmer, and filled with purpose.
+                    </p>
+                    <p>
+                        On this Valentine's Day, I wanted to create something timeless just to remind you how deeply you are cherished. Thank you for your kindness, your laughter, and the endless love you bring into my world.
+                    </p>
+                    <p class="font-semibold text-champagneGold italic">
+                        Here is to all the memories we have made, and all the beautiful tomorrows waiting for Safvan &amp; Hanah.
+                    </p>
+                </div>
+
+                <div class="mt-8 text-right max-w-2xl mx-auto">
+                    <p class="text-xs uppercase tracking-[0.2em] text-pink-200/80 font-semibold">Forever &amp; Always,</p>
+                    <p class="font-script text-5xl sm:text-6xl text-champagneGold mt-1">Safvan</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive "Send a Shower of Love" Footer Button -->
+        <footer class="text-center pb-10">
+            <button id="love-burst-btn" class="py-4 px-9 rounded-full bg-gradient-to-r from-champagneGold via-amber-200 to-champagneGold text-midnightPlum font-bold text-lg shadow-xl hover:shadow-champagneGold/40 transform transition hover:scale-105 active:scale-95 inline-flex items-center gap-3 cursor-pointer">
+                <i class="fa-solid fa-heart text-rubyGlow animate-heartbeat"></i>
+                <span>Tap to Send Love to Safvan</span>
+            </button>
+            <p id="love-toast" class="mt-4 font-script text-4xl text-champagneGold opacity-0 transition-opacity duration-500">
+                Safvan loves you endlessly, Hanah! ❤️
+            </p>
+        </footer>
+
+    </main>
+
+    <script>
+        // Curated Romantic Quotes for Safvan & Hanah
+        const loveQuotes = [
+            {
+                text: '"Hanah, you are the poem I never knew how to write, and this life is the story I have always wanted to tell with you."',
+                sub: '— Forever yours, Safvan'
+            },
+            {
+                text: '"In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine."',
+                sub: '— Safvan to Hanah'
+            },
+            {
+                text: '"If I had a single flower for every time I thought of you, Hanah, I could walk forever through my own endless garden."',
+                sub: '— Always thinking of you'
+            },
+            {
+                text: '"You are not just my Valentine, Hanah—you are my today, my tomorrow, and my forever."',
+                sub: '— With all my love, Safvan'
+            },
+            {
+                text: '"Every time I look at you, I fall in love all over again with your kindness, your beauty, and your soul."',
+                sub: '— Your Safvan'
+            },
+            {
+                text: '"Loving you is the easiest and most wonderful decision I have ever made in my life."',
+                sub: '— Safvan & Hanah'
+            }
+        ];
+
+        let currentQuoteIndex = 0;
+
+        // DOM Elements
+        const introOverlay = document.getElementById('intro-overlay');
+        const openSurpriseBtn = document.getElementById('open-surprise-btn');
+        const mainContent = document.getElementById('main-content');
+        const heartsBg = document.getElementById('hearts-bg');
+
+        const quoteText = document.getElementById('quote-text');
+        const quoteSub = document.getElementById('quote-sub');
+        const quoteCounter = document.getElementById('quote-counter');
+        const quoteContainer = document.getElementById('quote-container');
+        const prevBtn = document.getElementById('prev-quote');
+        const nextBtn = document.getElementById('next-quote');
+        const randomBtn = document.getElementById('random-quote');
+
+        const loveBurstBtn = document.getElementById('love-burst-btn');
+        const loveToast = document.getElementById('love-toast');
+
+        // Confetti Helper (Safe check in case CDN is slow)
+        function fireLoveConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 70,
+                    spread: 75,
+                    origin: { y: 0.65 },
+                    colors: ['#F3D59B', '#BE185D', '#FCE7F3', '#FF4D6D']
+                });
+            }
+        }
+
+        // Unlock Surprise Transition
+        openSurpriseBtn.addEventListener('click', () => {
+            fireLoveConfetti();
+            introOverlay.style.opacity = '0';
+            introOverlay.style.transform = 'scale(1.05)';
+            
+            setTimeout(() => {
+                introOverlay.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    mainContent.style.opacity = '1';
+                });
+            }, 800);
+        });
+
+        // Create Floating Hearts & Golden Sparkles
+        function createFloatingParticles() {
+            const symbols = ['❤️', '✨', '💖', '🌹', '💫'];
+            for (let i = 0; i < 20; i++) {
+                const el = document.createElement('div');
+                el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                el.className = 'absolute text-lg sm:text-2xl animate-drift select-none';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (9 + Math.random() * 10) + 's';
+                el.style.animationDelay = (Math.random() * 8) + 's';
+                el.style.opacity = '0';
+                heartsBg.appendChild(el);
+            }
+        }
+
+        // Update Displayed Quote with Smooth Fade
+        function updateQuote(index) {
+            quoteContainer.style.opacity = '0';
+            quoteContainer.style.transform = 'translateY(8px)';
+            
+            setTimeout(() => {
+                const quote = loveQuotes[index];
+                quoteText.textContent = quote.text;
+                quoteSub.textContent = quote.sub;
+                quoteCounter.textContent = `${index + 1} / ${loveQuotes.length}`;
+                
+                quoteContainer.style.opacity = '1';
+                quoteContainer.style.transform = 'translateY(0)';
+            }, 250);
+        }
+
+        prevBtn.addEventListener('click', () => {
+            currentQuoteIndex = (currentQuoteIndex - 1 + loveQuotes.length) % loveQuotes.length;
+            updateQuote(currentQuoteIndex);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentQuoteIndex = (currentQuoteIndex + 1) % loveQuotes.length;
+            updateQuote(currentQuoteIndex);
+        });
+
+        randomBtn.addEventListener('click', () => {
+            let nextIndex;
+            do {
+                nextIndex = Math.floor(Math.random() * loveQuotes.length);
+            } while (nextIndex === currentQuoteIndex && loveQuotes.length > 1);
+            
+            currentQuoteIndex = nextIndex;
+            updateQuote(currentQuoteIndex);
+            fireLoveConfetti();
+        });
+
+        // Interactive Card Reveal
+        function revealCard(cardElement) {
+            const front = cardElement.querySelector('.front-view');
+            const back = cardElement.querySelector('.back-view');
+            
+            if (back.classList.contains('hidden')) {
+                front.classList.add('hidden');
+                back.classList.remove('hidden');
+                fireLoveConfetti();
+            } else {
+                back.classList.add('hidden');
+                front.classList.remove('hidden');
+            }
+        }
+
+        // Footer Send Love Interaction
+        loveBurstBtn.addEventListener('click', () => {
+            fireLoveConfetti();
+            loveToast.style.opacity = '1';
+            setTimeout(() => {
+                loveToast.style.opacity = '0';
+            }, 4000);
+        });
+
+        // Initialize background animation on load
+        window.addEventListener('DOMContentLoaded', createFloatingParticles);
+    </script>
+</body>
+</html>
